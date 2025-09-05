@@ -38,7 +38,7 @@ We are going to need some Bit timing values when we enable the FDCAN controller.
 
 *** 
 
-### Adding code to stm32g4xx_it.c file.
+### 4. Adding code to stm32g4xx_it.c file.
 Add `TimerCallbackTick` code to `SysTick_Handler` function
 ```
 void SysTick_Handler(void)
@@ -52,5 +52,11 @@ void SysTick_Handler(void)
   /* USER CODE END SysTick_IRQn 1 */
 }
 ```
+
+---
+
+### 5. Build and program Nucleo board.
+* From here you should be able to build the project and program the Nucleo board.
+* Open the VCP port with something like Docklight and monitor the messages.
 
 
