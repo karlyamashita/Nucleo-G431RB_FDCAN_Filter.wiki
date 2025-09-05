@@ -304,7 +304,7 @@ void FDCAN1_TxMessage(void)
 ### 6. Build and program Nucleo board.
 * From here you should be able to build the project and program the Nucleo board.
 * Open the VCP port with something like Docklight and monitor the messages. You should receive messages like below.
-* Notice how only specific ID's or range of ID's was passed through by the CAN controller.
+* Notice how only specific ID's or range of ID's was passed through by the CAN controller. All other ID's were not passed through.
 
 ```
 ID=0x100, dlc = 1, 0xAA <CR><LF>
