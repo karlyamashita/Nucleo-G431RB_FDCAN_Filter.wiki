@@ -59,6 +59,12 @@ void SysTick_Handler(void)
 ---
 
 ### 5. Creating Filters
+* For the First filter, I only want ID 0x100 to pass.
+* For FilterType, I'm using mask. This will use FilerID2 as the mask.
+* By setting the mask to 0x7FF, this tells the CAN controller that I want all bits in FilterID1 to match.
+* I Repeat for other CAN ID's
+* For a range of 0x400 ID's to pass, I will set FilterID2 with the 2 lsb to don't care (zeros).
+  * So that means All ID's in the range of 0x400 to 0x403 will pass, but all others are blocked by the CAN controller.
 ```
 void FDCAN_Filter_Init()
 {
