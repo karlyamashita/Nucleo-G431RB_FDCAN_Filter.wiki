@@ -1,5 +1,8 @@
 Welcome to the Nucleo-G431RB_FDCAN_Filter wiki!
 
+## Hardware
+I'm using a NUCLEO-G431RB for this demo but other Nucleo boards will work just as well. 
+
 ## Description
 Preliminary set up of the STM32.
 We are going to need some Bit timing values when we enable the FDCAN controller. Follow the steps below.
