@@ -37,7 +37,7 @@ We are going to need some Bit timing values when we enable the FDCAN controller.
 * With the calculated values, fill in the Prescaler, SEG1 and SEG2 values. 
 * Generate Code.
 
-<img width="708" height="705" alt="Image" src="https://github.com/user-attachments/assets/fc3562e4-7c84-4d31-968d-5a91a4ac32fb" />
+<img width="724" height="604" alt="Image" src="https://github.com/user-attachments/assets/aa95e348-20e2-46cd-a440-f2282b87cbff" />
 
 *** 
 
