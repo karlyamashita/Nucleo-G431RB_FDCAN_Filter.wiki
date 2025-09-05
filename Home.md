@@ -42,7 +42,7 @@ We are going to need some Bit timing values when we enable the FDCAN controller.
 *** 
 
 ### 4. Adding code to stm32g4xx_it.c file.
-Add `TimerCallbackTick` code to `SysTick_Handler` function
+Add `TimerCallbackTick` code to `SysTick_Handler` function. This will will TimerCallback driver to send CAN messages every 1 second. 
 ```
 void SysTick_Handler(void)
 {
