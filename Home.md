@@ -55,7 +55,253 @@ void SysTick_Handler(void)
 
 ---
 
-### 5. Build and program Nucleo board.
+### 5. Creating Filters
+```
+void FDCAN_Filter_Init()
+{
+	FDCAN_FilterTypeDef sFilterConfig;
+
+	// Only 8 filters allocated for Standard ID
+	/* Configure Rx filter for ID 0x100*/
+	sFilterConfig.IdType = FDCAN_STANDARD_ID;
+	sFilterConfig.FilterIndex = 1;
+	sFilterConfig.FilterType = FDCAN_FILTER_MASK;
+	sFilterConfig.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
+	sFilterConfig.FilterID1 = 0x100;
+	sFilterConfig.FilterID2 = 0x7FF;
+	FDCAN_Filter(&fdcan1_msg, &sFilterConfig);
+
+	/* Configure Rx filter for ID 0x200*/
+	sFilterConfig.IdType = FDCAN_STANDARD_ID;
+	sFilterConfig.FilterIndex = 2;
+	sFilterConfig.FilterType = FDCAN_FILTER_MASK;
+	sFilterConfig.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
+	sFilterConfig.FilterID1 = 0x200;
+	sFilterConfig.FilterID2 = 0x7FF;
+	FDCAN_Filter(&fdcan1_msg, &sFilterConfig);
+
+	/* Configure Rx filter for ID 0x3AB*/
+	sFilterConfig.IdType = FDCAN_STANDARD_ID;
+	sFilterConfig.FilterIndex = 3; // increment index as more STD ID's are added
+	sFilterConfig.FilterType = FDCAN_FILTER_MASK;
+	sFilterConfig.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
+	sFilterConfig.FilterID1 = 0x3AB;
+	sFilterConfig.FilterID2 = 0x7FF;
+	FDCAN_Filter(&fdcan1_msg, &sFilterConfig);
+
+	// This will allow a range of ID's to pass.
+	/* Configure Rx filter for ID 0x40x*/
+	sFilterConfig.IdType = FDCAN_STANDARD_ID;
+	sFilterConfig.FilterIndex = 4; // increment index as more STD ID's are added
+	sFilterConfig.FilterType = FDCAN_FILTER_MASK;
+	sFilterConfig.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
+	sFilterConfig.FilterID1 = 0x400;
+	sFilterConfig.FilterID2 = 0x7FC; // last 2 bits are don't care. We will allow ID's 400-403 to pass.
+	FDCAN_Filter(&fdcan1_msg, &sFilterConfig);
+
+	// Only 8 filters allocated for Extended ID
+	/* Configure Rx filter for ID 0x10044080*/
+	sFilterConfig.IdType = FDCAN_EXTENDED_ID;
+	sFilterConfig.FilterIndex = 0; // first EXT ID, so we can start at zero
+	sFilterConfig.FilterType = FDCAN_FILTER_MASK;
+	sFilterConfig.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
+	sFilterConfig.FilterID1 = 0x10044080;
+	sFilterConfig.FilterID2 = 0x1FFFFFFF;
+	FDCAN_Filter(&fdcan1_msg, &sFilterConfig);
+}
+```
+
+### 6. Transmitting CAN messages
+I have a timer that will call this function every 1 second and send all these messages.
+Based on the Filters, only some ID's will be passed to the buffer by the CAN controller.
+```
+void FDCAN1_TxMessage(void)
+{
+	FDCAN_Tx_t txMsg = {0};
+
+	// send ID's that match the filters
+	// send ID 0x100
+
+	txMsg.txHeader.Identifier = 0x100;
+	txMsg.txHeader.DataLength = 1;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0xAA;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x200
+	txMsg.txHeader.Identifier = 0x200;
+	txMsg.txHeader.DataLength = 2;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0xAA;
+	txMsg.txData.data[1] = 0xBB;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x3AB
+	txMsg.txHeader.Identifier = 0x3AB;
+	txMsg.txHeader.DataLength = 3;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0xAA;
+	txMsg.txData.data[1] = 0xBB;
+	txMsg.txData.data[2] = 0xCC;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x400
+	txMsg.txHeader.Identifier = 0x400;
+	txMsg.txHeader.DataLength = 1;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0x00;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x401
+	txMsg.txHeader.Identifier = 0x401;
+	txMsg.txHeader.DataLength = 1;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0x01;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x402
+	txMsg.txHeader.Identifier = 0x402;
+	txMsg.txHeader.DataLength = 1;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0x02;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x403
+	txMsg.txHeader.Identifier = 0x403;
+	txMsg.txHeader.DataLength = 1;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0x03;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// these 404 and 405 won't pass
+	// send ID 0x404
+	txMsg.txHeader.Identifier = 0x404;
+	txMsg.txHeader.DataLength = 1;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0x04;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x405
+	txMsg.txHeader.Identifier = 0x405;
+	txMsg.txHeader.DataLength = 1;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0x05;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x10044080
+	txMsg.txHeader.Identifier = 0x10044080;
+	txMsg.txHeader.DataLength = 8;
+	txMsg.txHeader.IdType = FDCAN_EXTENDED_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txData.data[0] = 0xAA;
+	txMsg.txData.data[1] = 0xBB;
+	txMsg.txData.data[2] = 0xCC;
+	txMsg.txData.data[3] = 0xDD;
+	txMsg.txData.data[4] = 0xEE;
+	txMsg.txData.data[5] = 0xFF;
+	txMsg.txData.data[6] = 0x1A;
+	txMsg.txData.data[7] = 0x2B;
+	txMsg.txHeader.MessageMarker = 0;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send non matching ID's below to show the filter works
+
+	// send ID 0x111
+	txMsg.txHeader.Identifier = 0x111;
+	txMsg.txHeader.DataLength = 2;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0xAA;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x205
+	txMsg.txHeader.Identifier = 0x205;
+	txMsg.txHeader.DataLength = 2;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0xAA;
+	txMsg.txData.data[1] = 0xBB;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x300
+	txMsg.txHeader.Identifier = 0x300;
+	txMsg.txHeader.DataLength = 3;
+	txMsg.txHeader.IdType = FDCAN_STANDARD_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0x01;
+	txMsg.txData.data[1] = 0x02;
+	txMsg.txData.data[2] = 0x03;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+
+	// send ID 0x100440C0
+	txMsg.txHeader.Identifier = 0x100440C0;
+	txMsg.txHeader.DataLength = 8;
+	txMsg.txHeader.IdType = FDCAN_EXTENDED_ID;
+	txMsg.txHeader.TxFrameType = FDCAN_DATA_FRAME;
+	txMsg.txHeader.FDFormat = FDCAN_CLASSIC_CAN;
+	txMsg.txHeader.TxEventFifoControl = FDCAN_TX_EVENT;
+	txMsg.txHeader.MessageMarker = 0;
+	txMsg.txData.data[0] = 0x11;
+	txMsg.txData.data[1] = 0x22;
+	txMsg.txData.data[2] = 0x33;
+	txMsg.txData.data[3] = 0x44;
+	txMsg.txData.data[4] = 0x55;
+	txMsg.txData.data[5] = 0x66;
+	txMsg.txData.data[6] = 0x77;
+	txMsg.txData.data[7] = 0x88;
+	FDCAN_Add_TxQueue(&fdcan1_msg, &txMsg); // add to queue
+}
+
+```
+
+### 6. Build and program Nucleo board.
 * From here you should be able to build the project and program the Nucleo board.
 * Open the VCP port with something like Docklight and monitor the messages.
 
