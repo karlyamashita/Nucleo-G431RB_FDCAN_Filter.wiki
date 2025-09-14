@@ -22,6 +22,7 @@ We are going to need some Bit timing values when we enable the FDCAN controller.
 ### 2. Choose parameters from table
 * In the table below, you'll see something like this.
   * You'll need the Prescaler, Seg1 and Seg2 values.
+  * The row highlighted yellow, is the best to choose from.
 
 <img width="587" height="97" alt="Image" src="https://github.com/user-attachments/assets/f67067da-47f8-46d1-ade1-2c49b4be1cc2" />
 
